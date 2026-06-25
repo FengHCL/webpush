@@ -72,9 +72,48 @@ function saveSubs(subs) {
 }
 let subscriptions = loadSubs();
 
+// --- 2b. Tenant registry (which websites may use this push service) ----------
+// Each "app" = one website. The apiKey authenticates server-to-server SENDING;
+// subscribing from the browser only needs the (public) appId.
+// Configure via env PUSH_APPS as JSON: {"siteA":"keyA","siteB":"keyB"}.
+// Falls back to an open "demo" app so the bundled Woodburn demo keeps working.
+function loadApps() {
+  const apps = { demo: null }; // demo app: no key required (open, testing only)
+  if (process.env.PUSH_APPS) {
+    try {
+      Object.assign(apps, JSON.parse(process.env.PUSH_APPS));
+    } catch (e) {
+      console.warn('PUSH_APPS is not valid JSON — ignoring');
+    }
+  }
+  return apps; // tenant apps from env are merged on top; set "demo" there to lock it
+}
+const APPS = loadApps();
+function appExists(appId) {
+  return Object.prototype.hasOwnProperty.call(APPS, appId);
+}
+// Returns true if the request is allowed to SEND for this appId.
+function isSendAuthorized(appId, apiKey) {
+  if (!appExists(appId)) return false;
+  const required = APPS[appId];
+  if (required == null) return true; // demo app: open
+  return apiKey === required;
+}
+
 // --- 3. HTTP API -------------------------------------------------------------
 const app = express();
 app.use(express.json());
+
+// CORS: the SDK runs on OTHER websites, so browser calls are cross-origin.
+// Public endpoints (key + subscribe) are open; sending is protected by apiKey.
+app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-api-key, Authorization');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Public key delivery (frontend needs it to subscribe)
@@ -83,19 +122,27 @@ app.get('/api/vapidPublicKey', (_req, res) => {
 });
 
 // Create / upsert a subscription  (== Foundry Object Service POST)
+// Accepts either { appId, subscription } (SDK) or a raw PushSubscription (demo).
 app.post('/api/subscriptions', (req, res) => {
-  const sub = req.body;
+  const body = req.body || {};
+  const sub = body.subscription || body;
+  const appId = body.appId || 'demo';
   if (!sub || !sub.endpoint) {
     return res.status(400).json({ error: 'invalid subscription' });
   }
+  if (!appExists(appId)) {
+    return res.status(404).json({ error: 'unknown appId: ' + appId });
+  }
   subscriptions[sub.endpoint] = {
-    ...sub,
-    userId: req.body.userId || 'anonymous',
+    endpoint: sub.endpoint,
+    keys: sub.keys,
+    appId: appId,
+    userId: body.userId || 'anonymous',
     createdAt: new Date().toISOString(),
   };
   saveSubs(subscriptions);
-  console.log('Saved subscription:', shortEndpoint(sub.endpoint));
-  res.status(201).json({ ok: true, count: Object.keys(subscriptions).length });
+  console.log(`Saved subscription [${appId}]:`, shortEndpoint(sub.endpoint));
+  res.status(201).json({ ok: true });
 });
 
 // Remove a subscription  (== Foundry Object Service DELETE)
@@ -108,22 +155,33 @@ app.delete('/api/subscriptions', (req, res) => {
   res.json({ ok: true, count: Object.keys(subscriptions).length });
 });
 
-// Send a notification to everyone  (== Foundry Function / Engagement campaign)
+// Send a notification  (== Foundry Function / Engagement campaign)
+// Server-to-server. Requires the app's apiKey (header x-api-key) unless 'demo'.
 app.post('/api/notify', async (req, res) => {
+  const appId = req.body.appId || 'demo';
+  const apiKey = req.get('x-api-key') || (req.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!isSendAuthorized(appId, apiKey)) {
+    return res.status(401).json({ error: 'unauthorized for appId: ' + appId });
+  }
+
   const payload = JSON.stringify({
     title: req.body.title || 'Woodburn DX',
     body:
       req.body.body ||
       'A news article has been published in one of the channels you follow. Please click here to read it.',
     url: req.body.url || '/',
-    icon: '/icon.png',
-    badge: '/badge.png',
+    icon: req.body.icon || '/icon.png',
+    badge: req.body.badge || '/badge.png',
+    tag: req.body.tag, // optional: same tag => collapse; omit => each its own banner
     timestamp: Date.now(),
   });
 
-  const targets = Object.values(subscriptions);
+  // Only target subscriptions belonging to this app.
+  const targets = Object.values(subscriptions).filter((s) => (s.appId || 'demo') === appId);
   const results = await Promise.allSettled(
-    targets.map((sub) => webpush.sendNotification(sub, payload))
+    targets.map((sub) =>
+      webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, payload)
+    )
   );
 
   // Clean up expired subscriptions (404/410) — same logic you'd run in Foundry
