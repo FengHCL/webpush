@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Woodburn — Digital Experience</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#3b4a8c" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="logo-mark">✦</span>
+      <span class="proj">Project ▾</span>
+      <span class="edit-mode">Edit Mode <span class="toggle">OFF</span></span>
+    </div>
+    <div class="search"><input placeholder="Search across DX" /></div>
+    <div class="topbar-right">
+      <button id="bellBtn" class="bell" title="Notifications">
+        🔔<span id="bellBadge" class="bell-badge" hidden>0</span>
+      </button>
+      <span class="lang">A EN ▾</span>
+      <span class="avatar">🙂</span>
+    </div>
+  </header>
+
+  <!-- Site nav -->
+  <nav class="sitenav">
+    <div class="brand">
+      <div class="brand-logo"></div>
+      <span class="brand-name">woodburn</span>
+    </div>
+    <ul>
+      <li class="active">Home</li>
+      <li>My Space ▾</li>
+      <li>News</li>
+      <li>Events</li>
+      <li>Help</li>
+    </ul>
+  </nav>
+
+  <main class="content">
+    <section class="stories">
+      <h2 class="section-title">My Top News Stories</h2>
+      <div class="chips">
+        <span class="chip">Accounting &amp; Finance</span>
+        <span class="chip">Human Resources</span>
+        <span class="chip chip-on">✓ IT</span>
+        <span class="chip">Marketing &amp; Advertising</span>
+        <span class="chip chip-on">✓ Research &amp; Development</span>
+      </div>
+
+      <div class="cards">
+        <article class="card card-hero">
+          <div class="card-img hero-img"></div>
+          <div class="card-body">
+            <span class="kicker">IT</span>
+            <h3>Digital Transformation Milestones: A Year of Achievements &amp; Future Visions</h3>
+            <p>The past year has been a significant one for us as we embarked on a digital transformation journey…</p>
+            <div class="card-meta"><span>👁 ↺</span><span>💬 0</span><span>👍 ↺</span><span class="read">2 min read</span></div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-img lab-img"></div>
+          <div class="card-body small">
+            <span class="kicker">R&amp;D</span>
+            <p class="read">2 min read</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="apps">
+      <h2 class="section-title">My Apps</h2>
+      <div class="app-grid">
+        <div class="app-tile"><div class="app-ico a1"></div><div><strong>My Tasks</strong><small>You have 4 open tasks</small></div></div>
+        <div class="app-tile"><div class="app-ico a2"></div><div><strong>SalesForce Service Cloud</strong><small>You have 3 open cases</small></div></div>
+        <div class="app-tile"><div class="app-ico a3"></div><div><strong>ServiceNow</strong><small>You have no open requests</small></div></div>
+        <div class="app-tile"><div class="app-ico a4"></div><div><strong>SAP Concur Approvals</strong><small>You have no open requests</small></div></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Notification panel (mimics the screenshot) -->
+  <aside id="notifPanel" class="notif-panel" hidden>
+    <div class="notif-head">
+      <strong id="notifCount">0 unread notifications</strong>
+      <button id="notifClose" class="x">✕</button>
+    </div>
+    <div id="notifList" class="notif-list"></div>
+    <div class="notif-foot"><button class="see-all">See all notifications</button></div>
+  </aside>
+
+  <!-- Demo control dock: subscribe + simulate server push -->
+  <div class="dock">
+    <div class="dock-title">Web Push Demo</div>
+    <div id="dockStatus" class="dock-status">Checking support…</div>
+    <button id="enableBtn" class="btn btn-primary">Enable notifications</button>
+    <button id="pushBtn" class="btn">Send test push (server)</button>
+    <button id="localBtn" class="btn btn-diag">🔧 Test system notification (no push)</button>
+    <div id="diagBox" class="diag-box"></div>
+    <p class="dock-hint">
+      After enabling, <b>close this tab</b> and click “Send test push” from another
+      device or via <code>curl</code> — the notification still arrives.
+    </p>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "voltmx-web-push-demo",
+  "version": "1.0.0",
+  "description": "Web Push demo: a Volt MX-style DX portal that receives notifications even when the site is closed (VAPID, no Firebase). Backend mirrors Foundry services.",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "keys": "node -e \"const wp=require('web-push');const k=wp.generateVAPIDKeys();console.log(JSON.stringify(k,null,2))\""
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "web-push": "^3.6.7"
+  }
+}
