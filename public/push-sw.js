@@ -33,6 +33,9 @@ self.addEventListener('push', function (event) {
     // server to intentionally collapse repeats into one.
     tag: data.tag || 'push-' + (data.timestamp || Date.now()),
     renotify: true,
+    // Keep it on screen until dismissed/clicked (set requireInteraction:false
+    // in the payload to let it auto-hide into the notification center).
+    requireInteraction: data.requireInteraction !== false,
     timestamp: data.timestamp || Date.now(),
     data: { url: data.url || '/' },
   };

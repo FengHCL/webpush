@@ -36,6 +36,10 @@ self.addEventListener('push', (event) => {
     // To intentionally collapse messages, send the same `tag` in the payload.
     tag: data.tag || `woodburn-${data.timestamp || Date.now()}`,
     renotify: true,
+    // Keep the notification on screen until the user dismisses/clicks it,
+    // instead of auto-hiding into the macOS Notification Center after a few
+    // seconds. (Can also be controlled per-message via payload.requireInteraction.)
+    requireInteraction: data.requireInteraction !== false,
     timestamp: data.timestamp || Date.now(),
     data: { url: data.url || '/' }, // carried to the click handler
   };
