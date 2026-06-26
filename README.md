@@ -4,23 +4,24 @@ A small, runnable example that mimics the **Woodburn Digital Experience** portal
 and delivers push notifications **even after the tab/site is closed**, using the
 open Web Push standard (**VAPID — no Firebase, no FCM account**).
 
-The backend (`server.js`) mirrors what you would build with **Volt MX Foundry**;
-see [`foundry/README.md`](foundry/README.md) for the exact component mapping.
+It also doubles as an embeddable **Push-as-a-Service**: other sites can add the
+SDK and receive pushes. See [`docs/`](docs/) for detailed EN/中文 guides and
+[`INTEGRATION.md`](INTEGRATION.md) for the quick integration overview.
 
 ```
 web-push-demo/
-├── server.js                 # local backend (≈ Foundry services)
+├── server.js                 # backend API (stores subscriptions, sends pushes)
 ├── public/
-│   ├── index.html            # the woodburn-style DX portal UI
-│   ├── app.js                # SW registration + push subscription
-│   ├── sw.js                 # Service Worker: receives push when site is CLOSED
+│   ├── index.html            # the woodburn-style DX portal demo UI
+│   ├── app.js                # demo: SW registration + push subscription
+│   ├── sw.js                 # demo Service Worker (receives push when site CLOSED)
 │   ├── styles.css
 │   ├── manifest.webmanifest  # makes it installable (required for iOS push)
 │   ├── icon.png / badge.png
-└── foundry/                  # Foundry Function equivalents + mapping
-    ├── sendNotification.js
-    ├── saveSubscription.js
-    └── README.md
+│   ├── push-sdk.js           # embeddable SDK other sites load via <script>
+│   ├── push-sw.js            # generic SW integrators host on their own origin
+│   └── integrate-example.html# third-party integration demo
+└── docs/                     # detailed EN + 中文 guides
 ```
 
 ## Run it
